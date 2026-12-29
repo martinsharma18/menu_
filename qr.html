@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table QR codes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; color: #1c1410; background: #fff; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 20px; }
+    label { display: flex; flex-direction: column; font-size: .85rem; gap: 4px; }
+    input, button { font: inherit; padding: 8px 10px; }
+    #url { width: min(80vw, 420px); }
+    #cards { display: flex; flex-wrap: wrap; gap: 16px; }
+    .tent { width: 8cm; border: 2px dashed #b98a3c; border-radius: 14px; padding: 16px; text-align: center; break-inside: avoid; }
+    .tent h2 { font-family: Georgia, serif; margin: 0 0 4px; }
+    .tent svg { width: 6cm; height: 6cm; }
+    .tent p { margin: 4px 0; }
+    #warn { color: #a11; }
+    @media print { form, #warn, .help { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <p class="help">Enter the web address where you put the menu online, then print.</p>
+  <form id="f">
+    <label>Menu web address <input id="url" type="url" required placeholder="https://your-menu.netlify.app/"></label>
+    <label>Number of tables <input id="count" type="number" min="1" max="100" value="8"></label>
+    <button>Make QR codes</button>
+    <button type="button" onclick="print()">Print</button>
+  </form>
+  <p id="warn"></p>
+  <div id="cards"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module">
+    import { RESTAURANT } from './menu.js';
+    const $ = (s) => document.querySelector(s);
+    $('#f').onsubmit = (e) => {
+      e.preventDefault();
+      const base = new URL($('#url').value);
+      $('#warn').textContent = /^(localhost|127\.|192\.168\.|10\.)/.test(base.hostname)
+        ? 'This address only works on your own computer or Wi-Fi. Put the menu online before printing for customers.' : '';
+      const cards = [];
+      for (let t = 1; t <= Number($('#count').value); t++) {
+        base.searchParams.set('table', t);
+        const qr = qrcode(0, 'M');
+        qr.addData(base.href);
+        qr.make();
+        const card = document.createElement('div');
+        card.className = 'tent';
+        card.innerHTML = `<h2></h2><p>Scan to see our 3D menu</p>${qr.createSvgTag({ scalable: true, margin: 8 })}<p><b>Table ${t}</b></p>`;
+        card.querySelector('h2').textContent = RESTAURANT.name;
+        cards.push(card);
+      }
+      $('#cards').replaceChildren(...cards);
+    };
+  </script>
+</body>
+</html>

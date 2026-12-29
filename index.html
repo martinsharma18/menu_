@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10241b">
+  <title>Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <section id="stage" aria-label="Selected dish 3D preview">
+      <canvas id="view" aria-label="3D preview. Drag to rotate, scroll or pinch to zoom, tap for an effect."></canvas>
+
+      <header class="stage-top">
+        <div class="brand">
+          <h1 id="name">Menu</h1>
+          <p id="tagline"></p>
+        </div>
+        <div class="stage-tools">
+          <span id="counter" aria-label="Dish position"></span>
+          <button id="reset-view" class="icon" type="button" aria-label="Reset 3D angle" title="Reset angle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="expand" class="icon" type="button" aria-label="View full screen" title="Full screen (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button id="shrink" class="icon" type="button" aria-label="Back to menu" title="Close (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <button id="prev" class="icon step" type="button" aria-label="Previous dish" title="Previous">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button id="next" class="icon step" type="button" aria-label="Next dish" title="Next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div id="caption" aria-live="polite">
+        <div class="caption-head">
+          <div id="words">
+            <div class="caption-meta">
+              <span id="stage-marks" class="marks"></span>
+              <span id="kicker"></span>
+            </div>
+            <h2 id="title"></h2>
+            <p id="desc"></p>
+          </div>
+          <div id="amount"></div>
+        </div>
+        <div class="caption-bar">
+          <button id="play-action" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg>
+            <span id="play-label">Play effect</span>
+          </button>
+          <p id="hint"></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="panel">
+      <div id="controls">
+        <div class="filters">
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+            <input id="search" type="search" placeholder="Search dishes" aria-label="Search dishes">
+            <button id="clear-search" type="button" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="diet" role="group" aria-label="Food type">
+            <button type="button" data-diet="all" aria-pressed="true">All</button>
+            <button type="button" data-diet="veg" aria-pressed="false"><i class="mark veg" aria-hidden="true"></i>Veg</button>
+            <button type="button" data-diet="nonveg" aria-pressed="false"><i class="mark nonveg" aria-hidden="true"></i>Non-veg</button>
+          </div>
+        </div>
+        <div class="cats-wrap">
+          <nav id="cats" aria-label="Menu sections"></nav>
+        </div>
+      </div>
+
+      <main id="menu">
+        <div id="list"></div>
+        <div id="empty" hidden>
+          <p>No dishes match your filter</p>
+          <button id="reset-filters" type="button">Reset filters</button>
+        </div>
+        <p id="note"></p>
+      </main>
+
+      <div id="tray" hidden>
+        <div class="tray-info">
+          <strong id="tray-count"></strong>
+          <span id="tray-total"></span>
+        </div>
+        <button id="open-tray" type="button">View order</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="order-sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-title">Your order</h2>
+        <p id="sheet-sub"></p>
+      </div>
+      <button id="close-sheet" class="sheet-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="sheet-list"></div>
+    <div class="sheet-foot">
+      <div class="sheet-total">
+        <span>Total</span>
+        <strong id="sheet-total"></strong>
+      </div>
+      <div class="sheet-actions">
+        <button id="clear-sheet" type="button">Clear all</button>
+        <button id="done-sheet" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
