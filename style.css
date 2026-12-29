@@ -1243,8 +1243,8 @@ button:focus-visible, input:focus-visible {
 
 /* ---------- responsive breakpoints ---------- */
 
-/* Very narrow phones: allow filters to wrap cleanly */
-@media (max-width: 379px) {
+/* Narrow phones: stack search above full-width diet toggle so nothing cramps */
+@media (max-width: 479px) {
   .filters {
     flex-wrap: wrap;
   }
@@ -1266,7 +1266,7 @@ button:focus-visible, input:focus-visible {
 /* Short mobile portrait screens */
 @media (orientation: portrait) and (max-height: 680px) {
   #stage {
-    height: clamp(212px, 37dvh, 280px);
+    height: clamp(224px, 38dvh, 292px);
   }
 
   #caption {

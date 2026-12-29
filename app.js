@@ -770,14 +770,15 @@ function loop(now) {
   const aspect = w / h;
   const half = THREE.MathUtils.degToRad(camera.fov / 2);
   const tan = Math.tan(half);
-  const need = max(2.15 / (tan * aspect), (full ? 2.45 : 2.25) / tan);
+  const need = max(2.15 / (tan * aspect), (full ? 2.45 : 2.32) / tan);
   const distance = (need * (1 + k * 0.14 + room)) / zoom;
   const y = min(dish.height, 2.4) * 0.38 + k * 0.35 + room * 1.7;
   camera.aspect = aspect;
   camera.position.set(0, y + sin(pitch) * distance, Math.cos(pitch) * distance);
   camera.lookAt(0, y, 0);
 
-  const offsetY = clamp((captionH / h) * (full ? 0.5 : 0.42), 0.04, 0.22);
+  const compact = !full && h < 420;
+  const offsetY = clamp((captionH / h) * (full ? 0.5 : compact ? 0.62 : 0.44), 0.04, 0.28);
   camera.setViewOffset(w, h, 0, h * offsetY, w, h);
   renderer.render(scene, camera);
 }
